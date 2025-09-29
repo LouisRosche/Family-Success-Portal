@@ -1,0 +1,653 @@
+import React, { useState } from 'react';
+import { Heart, TrendingUp, Calendar, BookOpen, MessageCircle, Award, HelpCircle, Home, Star, AlertCircle, ChevronRight } from 'lucide-react';
+
+// Main Parent Portal Component
+const ParentPortal = () => {
+  const [activeView, setActiveView] = useState('overview');
+  const [selectedChild, setSelectedChild] = useState('Alex');
+  const [showCoachingTip, setShowCoachingTip] = useState(true);
+  
+  // Mock data for demonstration
+  const childrenData = {
+    'Alex': {
+      grade: '9th',
+      weekHighlight: 'Checked in 5 days in a row! 🔥',
+      currentGoal: 'Turn in math homework on time',
+      progressThisWeek: 80,
+      confidenceLevel: 4,
+      nextMilestone: 'Friday reflection',
+      privateNotes: false // Student chose not to share detailed notes
+    },
+    'Maria': {
+      grade: '11th', 
+      weekHighlight: 'Improved organization in science',
+      currentGoal: 'Study 30 minutes daily for SAT',
+      progressThisWeek: 60,
+      confidenceLevel: 3,
+      nextMilestone: 'Practice test Saturday',
+      privateNotes: true
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50">
+      {/* Warm, Approachable Header */}
+      <header className="bg-white shadow-sm border-b border-gray-100">
+        <div className="max-w-6xl mx-auto px-4 py-4">
+          <div className="flex justify-between items-center">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-800">
+                Family Success Portal
+              </h1>
+              <p className="text-sm text-gray-600 mt-1">
+                Supporting {selectedChild}'s growth journey together
+              </p>
+            </div>
+            
+            {/* Child Selector */}
+            <div className="flex items-center gap-4">
+              <select 
+                value={selectedChild}
+                onChange={(e) => setSelectedChild(e.target.value)}
+                className="px-4 py-2 border border-gray-200 rounded-lg"
+              >
+                <option value="Alex">Alex (9th)</option>
+                <option value="Maria">Maria (11th)</option>
+              </select>
+              
+              <button className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg">
+                <HelpCircle className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Navigation Tabs */}
+      <div className="bg-white border-b">
+        <div className="max-w-6xl mx-auto px-4">
+          <nav className="flex gap-6">
+            {['overview', 'progress', 'support', 'resources'].map((view) => (
+              <button
+                key={view}
+                onClick={() => setActiveView(view)}
+                className={`py-3 border-b-2 font-medium text-sm capitalize transition ${
+                  activeView === view 
+                    ? 'border-purple-500 text-purple-600' 
+                    : 'border-transparent text-gray-600 hover:text-gray-800'
+                }`}
+              >
+                {view === 'overview' && <Home className="w-4 h-4 inline mr-2" />}
+                {view === 'progress' && <TrendingUp className="w-4 h-4 inline mr-2" />}
+                {view === 'support' && <Heart className="w-4 h-4 inline mr-2" />}
+                {view === 'resources' && <BookOpen className="w-4 h-4 inline mr-2" />}
+                {view}
+              </button>
+            ))}
+          </nav>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="max-w-6xl mx-auto px-4 py-6">
+        {activeView === 'overview' && <OverviewTab childData={childrenData[selectedChild]} childName={selectedChild} />}
+        {activeView === 'progress' && <ProgressTab childData={childrenData[selectedChild]} />}
+        {activeView === 'support' && <SupportTab childName={selectedChild} />}
+        {activeView === 'resources' && <ResourcesTab />}
+      </div>
+
+      {/* Weekly Coaching Tip */}
+      {showCoachingTip && (
+        <div className="fixed bottom-4 right-4 max-w-sm bg-blue-50 border border-blue-200 rounded-lg shadow-lg p-4">
+          <button 
+            onClick={() => setShowCoachingTip(false)}
+            className="float-right text-gray-400 hover:text-gray-600"
+          >
+            ×
+          </button>
+          <h4 className="font-semibold text-blue-900 mb-2">
+            💡 This Week's Tip
+          </h4>
+          <p className="text-sm text-blue-800">
+            Try asking "What was your win today?" at dinner instead of "How was school?" 
+            It helps build a growth mindset!
+          </p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Overview Tab - What parents see first
+const OverviewTab = ({ childData, childName }) => {
+  return (
+    <div className="space-y-6">
+      {/* Week at a Glance - Celebration Focused */}
+      <div className="bg-white rounded-xl shadow-sm p-6">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-xl font-bold text-gray-800">
+            This Week's Wins 🎉
+          </h2>
+          <span className="text-sm text-gray-500">
+            Week of {new Date().toLocaleDateString()}
+          </span>
+        </div>
+        
+        <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg p-4 mb-4">
+          <div className="flex items-center gap-3">
+            <div className="text-3xl">🌟</div>
+            <div>
+              <p className="font-semibold text-green-800">
+                {childData.weekHighlight}
+              </p>
+              <p className="text-sm text-green-600 mt-1">
+                {childName} is building great habits!
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Current Goal - High Level Only */}
+        <div className="border-t pt-4">
+          <div className="flex justify-between items-start">
+            <div>
+              <p className="text-sm text-gray-600">Current Focus</p>
+              <p className="font-medium text-gray-800 mt-1">
+                {childData.currentGoal}
+              </p>
+            </div>
+            <div className="text-right">
+              <p className="text-sm text-gray-600">Weekly Progress</p>
+              <div className="flex items-center gap-2 mt-1">
+                <div className="w-24 h-2 bg-gray-200 rounded-full">
+                  <div 
+                    className="h-full bg-gradient-to-r from-purple-500 to-blue-500 rounded-full"
+                    style={{ width: `${childData.progressThisWeek}%` }}
+                  />
+                </div>
+                <span className="text-sm font-medium">{childData.progressThisWeek}%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Confidence Meter - Emotional Awareness */}
+        <div className="mt-4 p-3 bg-purple-50 rounded-lg">
+          <div className="flex justify-between items-center">
+            <span className="text-sm text-purple-700">
+              {childName}'s Confidence Level
+            </span>
+            <div className="flex gap-1">
+              {[1,2,3,4,5].map(level => (
+                <Star 
+                  key={level}
+                  className={`w-5 h-5 ${
+                    level <= childData.confidenceLevel 
+                      ? 'text-yellow-500 fill-yellow-500' 
+                      : 'text-gray-300'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* How You Can Help - Action-Oriented */}
+      <div className="bg-white rounded-xl shadow-sm p-6">
+        <h3 className="text-lg font-bold text-gray-800 mb-4">
+          How You Can Support {childName} This Week
+        </h3>
+        
+        <div className="space-y-3">
+          <SupportSuggestion 
+            icon="🗣️"
+            action="At dinner tonight"
+            suggestion={`Ask: "What strategy helped you with your ${childData.currentGoal.split(' ')[0]} goal today?"`}
+          />
+          <SupportSuggestion 
+            icon="📅"
+            action="Thursday evening"
+            suggestion="Offer to review their planner together - just 5 minutes!"
+          />
+          <SupportSuggestion 
+            icon="🎯"
+            action="Friday after school"
+            suggestion={`Celebrate their ${childData.nextMilestone} - maybe their favorite snack?`}
+          />
+        </div>
+
+        <div className="mt-4 p-3 bg-yellow-50 rounded-lg">
+          <p className="text-sm text-yellow-800">
+            <strong>Remember:</strong> Your role is to encourage, not rescue. 
+            Let them own their successes and learn from challenges.
+          </p>
+        </div>
+      </div>
+
+      {/* Quick Stats - Building Confidence */}
+      <div className="grid grid-cols-3 gap-4">
+        <QuickStat 
+          label="Check-in Streak"
+          value="5 days"
+          trend="up"
+          color="green"
+        />
+        <QuickStat 
+          label="Goals Completed"
+          value="3"
+          subtext="this month"
+          color="purple"
+        />
+        <QuickStat 
+          label="Growth Areas"
+          value="Time Mgmt"
+          subtext="improving!"
+          color="blue"
+        />
+      </div>
+    </div>
+  );
+};
+
+// Progress Tab - Trends without overwhelming detail
+const ProgressTab = ({ childData }) => {
+  const weeklyProgress = [
+    { week: 'Week 1', success: 60, checkins: 3 },
+    { week: 'Week 2', success: 65, checkins: 4 },
+    { week: 'Week 3', success: 75, checkins: 5 },
+    { week: 'This Week', success: 80, checkins: 5 }
+  ];
+
+  return (
+    <div className="space-y-6">
+      {/* Progress Overview */}
+      <div className="bg-white rounded-xl shadow-sm p-6">
+        <h3 className="text-lg font-bold text-gray-800 mb-4">
+          Progress Trends (Last 4 Weeks)
+        </h3>
+        
+        {/* Simple Visual Progress */}
+        <div className="space-y-4">
+          {weeklyProgress.map((week, index) => (
+            <div key={index} className="flex items-center gap-4">
+              <div className="w-20 text-sm text-gray-600">{week.week}</div>
+              <div className="flex-1">
+                <div className="h-8 bg-gray-100 rounded-full overflow-hidden">
+                  <div 
+                    className="h-full bg-gradient-to-r from-purple-400 to-purple-600 rounded-full flex items-center justify-end pr-2"
+                    style={{ width: `${week.success}%` }}
+                  >
+                    <span className="text-xs text-white font-medium">
+                      {week.success}%
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div className="text-sm text-gray-500">
+                {week.checkins}/5 check-ins
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-6 p-4 bg-green-50 rounded-lg">
+          <div className="flex items-start gap-3">
+            <TrendingUp className="w-5 h-5 text-green-600 mt-0.5" />
+            <div>
+              <p className="font-semibold text-green-800">
+                20% improvement over the month!
+              </p>
+              <p className="text-sm text-green-600 mt-1">
+                Consistency is paying off. Every small step counts.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Skills Development */}
+      <div className="bg-white rounded-xl shadow-sm p-6">
+        <h3 className="text-lg font-bold text-gray-800 mb-4">
+          Life Skills Growing
+        </h3>
+        
+        <div className="grid grid-cols-2 gap-4">
+          <SkillProgress skill="Planning Ahead" level={4} maxLevel={5} />
+          <SkillProgress skill="Time Management" level={3} maxLevel={5} />
+          <SkillProgress skill="Asking for Help" level={5} maxLevel={5} />
+          <SkillProgress skill="Self-Advocacy" level={3} maxLevel={5} />
+        </div>
+
+        <p className="text-sm text-gray-600 mt-4">
+          These skills will serve {childData.privateNotes ? 'them' : 'your child'} for life, 
+          far beyond school!
+        </p>
+      </div>
+    </div>
+  );
+};
+
+// Support Tab - How to help at home
+const SupportTab = ({ childName }) => {
+  const [selectedTopic, setSelectedTopic] = useState(null);
+
+  const supportTopics = [
+    {
+      id: 'homework',
+      title: 'Homework Struggles',
+      icon: '📚',
+      strategies: [
+        'Create a consistent homework space',
+        'Use timers for focused work sessions',
+        'Celebrate completion, not just perfection',
+        'Model asking for help when you need it too'
+      ]
+    },
+    {
+      id: 'motivation',
+      title: 'Low Motivation',
+      icon: '💫',
+      strategies: [
+        'Focus on effort over outcomes',
+        'Share your own struggles and growth',
+        'Find the "why" that matters to them',
+        'Break big tasks into tiny wins'
+      ]
+    },
+    {
+      id: 'organization',
+      title: 'Organization Challenges',
+      icon: '📁',
+      strategies: [
+        'Sunday planning sessions (make it fun!)',
+        'Color-coding systems',
+        'Phone reminders they set themselves',
+        'One-touch rule: handle papers once'
+      ]
+    },
+    {
+      id: 'anxiety',
+      title: 'School Anxiety',
+      icon: '🌈',
+      strategies: [
+        'Validate feelings without fixing',
+        'Breathing exercises together',
+        'Worst-case/best-case discussions',
+        'Professional support when needed'
+      ]
+    }
+  ];
+
+  return (
+    <div className="space-y-6">
+      {/* Quick Communication */}
+      <div className="bg-white rounded-xl shadow-sm p-6">
+        <h3 className="text-lg font-bold text-gray-800 mb-4">
+          Connect with {childName}'s Support Team
+        </h3>
+        
+        <div className="grid grid-cols-2 gap-4">
+          <button className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition text-left">
+            <MessageCircle className="w-5 h-5 text-purple-600 mb-2" />
+            <p className="font-medium text-gray-800">Message Mentor</p>
+            <p className="text-sm text-gray-600">Ms. Johnson</p>
+          </button>
+          
+          <button className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition text-left">
+            <Calendar className="w-5 h-5 text-blue-600 mb-2" />
+            <p className="font-medium text-gray-800">Schedule Check-in</p>
+            <p className="text-sm text-gray-600">Next available: Tuesday</p>
+          </button>
+        </div>
+      </div>
+
+      {/* Common Challenges & Solutions */}
+      <div className="bg-white rounded-xl shadow-sm p-6">
+        <h3 className="text-lg font-bold text-gray-800 mb-4">
+          Common Challenges & Home Strategies
+        </h3>
+        
+        <div className="space-y-3">
+          {supportTopics.map(topic => (
+            <div key={topic.id}>
+              <button
+                onClick={() => setSelectedTopic(selectedTopic === topic.id ? null : topic.id)}
+                className="w-full flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="text-2xl">{topic.icon}</span>
+                  <span className="font-medium text-gray-800">{topic.title}</span>
+                </div>
+                <ChevronRight 
+                  className={`w-5 h-5 text-gray-400 transition-transform ${
+                    selectedTopic === topic.id ? 'rotate-90' : ''
+                  }`}
+                />
+              </button>
+              
+              {selectedTopic === topic.id && (
+                <div className="mt-2 ml-11 space-y-2">
+                  {topic.strategies.map((strategy, index) => (
+                    <div key={index} className="flex items-start gap-2">
+                      <span className="text-purple-500 mt-1">•</span>
+                      <p className="text-sm text-gray-700">{strategy}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* When to Worry vs Normal */}
+      <div className="bg-amber-50 border border-amber-200 rounded-xl p-6">
+        <h3 className="text-lg font-bold text-amber-900 mb-4">
+          <AlertCircle className="w-5 h-5 inline mr-2" />
+          Understanding Normal Struggles vs. Warning Signs
+        </h3>
+        
+        <div className="grid md:grid-cols-2 gap-6">
+          <div>
+            <h4 className="font-semibold text-green-800 mb-2">
+              Normal & Expected ✅
+            </h4>
+            <ul className="text-sm text-gray-700 space-y-1">
+              <li>• Occasional forgotten assignments</li>
+              <li>• Ups and downs in motivation</li>
+              <li>• Testing boundaries</li>
+              <li>• Peer comparison concerns</li>
+              <li>• Sunday night homework stress</li>
+            </ul>
+          </div>
+          
+          <div>
+            <h4 className="font-semibold text-red-800 mb-2">
+              Time to Reach Out 🤝
+            </h4>
+            <ul className="text-sm text-gray-700 space-y-1">
+              <li>• Sudden grade drops (2+ letters)</li>
+              <li>• School refusal/excessive absences</li>
+              <li>• Major behavior changes</li>
+              <li>• Talk of self-harm</li>
+              <li>• Complete withdrawal</li>
+            </ul>
+          </div>
+        </div>
+        
+        <p className="text-sm text-amber-800 mt-4">
+          Trust your instincts. If something feels off, reach out to the mentor or counselor.
+          We're all on the same team!
+        </p>
+      </div>
+    </div>
+  );
+};
+
+// Resources Tab - Education and tools
+const ResourcesTab = () => {
+  const resources = [
+    {
+      category: 'Understanding Teen Development',
+      items: [
+        { title: '2-Minute Video: The Teenage Brain', type: 'video', duration: '2 min' },
+        { title: 'Executive Function at Home', type: 'guide', duration: '5 min read' },
+        { title: 'Growth Mindset Family Activities', type: 'activity', duration: '10 min' }
+      ]
+    },
+    {
+      category: 'Communication Strategies',
+      items: [
+        { title: 'Conversation Starters That Work', type: 'tips', duration: '3 min read' },
+        { title: 'Listening Without Fixing', type: 'video', duration: '4 min' },
+        { title: 'Praise That Builds Resilience', type: 'guide', duration: '5 min read' }
+      ]
+    },
+    {
+      category: 'Cultural & Family Resources',
+      items: [
+        { title: 'Resources in Spanish/Español', type: 'translated', duration: '' },
+        { title: 'Supporting First-Gen Students', type: 'guide', duration: '6 min read' },
+        { title: 'Balancing Culture & School', type: 'community', duration: '' }
+      ]
+    }
+  ];
+
+  return (
+    <div className="space-y-6">
+      {/* Quick Learning */}
+      <div className="bg-white rounded-xl shadow-sm p-6">
+        <h3 className="text-lg font-bold text-gray-800 mb-4">
+          This Week's 5-Minute Learning
+        </h3>
+        
+        <div className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg p-4">
+          <div className="flex items-start gap-4">
+            <div className="text-3xl">🎥</div>
+            <div className="flex-1">
+              <h4 className="font-semibold text-gray-800">
+                Supporting Without Solving
+              </h4>
+              <p className="text-sm text-gray-600 mt-1">
+                Learn the difference between helping and enabling, 
+                and how to empower your teen's independence.
+              </p>
+              <button className="mt-3 px-4 py-2 bg-purple-600 text-white text-sm rounded-lg hover:bg-purple-700 transition">
+                Watch Now (3 min)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Resource Library */}
+      {resources.map((category, index) => (
+        <div key={index} className="bg-white rounded-xl shadow-sm p-6">
+          <h3 className="font-bold text-gray-800 mb-4">
+            {category.category}
+          </h3>
+          
+          <div className="space-y-3">
+            {category.items.map((item, itemIndex) => (
+              <div key={itemIndex} className="flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+                <div className="flex items-center gap-3">
+                  <ResourceIcon type={item.type} />
+                  <div>
+                    <p className="font-medium text-gray-800">{item.title}</p>
+                    {item.duration && (
+                      <p className="text-xs text-gray-500">{item.duration}</p>
+                    )}
+                  </div>
+                </div>
+                <ChevronRight className="w-4 h-4 text-gray-400" />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+
+      {/* Community Support */}
+      <div className="bg-purple-50 rounded-xl p-6">
+        <h3 className="font-bold text-purple-900 mb-4">
+          Parent Community
+        </h3>
+        <p className="text-purple-800 mb-4">
+          You're not alone! Join other parents supporting their teens' growth.
+        </p>
+        <div className="space-y-3">
+          <button className="w-full p-3 bg-white rounded-lg text-left hover:shadow transition">
+            <span className="font-medium text-gray-800">Monthly Coffee Chat</span>
+            <span className="text-sm text-gray-600 block">Next: Nov 15, 8:30 AM</span>
+          </button>
+          <button className="w-full p-3 bg-white rounded-lg text-left hover:shadow transition">
+            <span className="font-medium text-gray-800">Online Support Group</span>
+            <span className="text-sm text-gray-600 block">Private Facebook Group</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Helper Components
+const SupportSuggestion = ({ icon, action, suggestion }) => (
+  <div className="flex gap-3 p-3 bg-gray-50 rounded-lg">
+    <span className="text-2xl">{icon}</span>
+    <div className="flex-1">
+      <p className="font-medium text-gray-800 text-sm">{action}</p>
+      <p className="text-sm text-gray-600 mt-1">{suggestion}</p>
+    </div>
+  </div>
+);
+
+const QuickStat = ({ label, value, trend, subtext, color }) => {
+  const colors = {
+    green: 'bg-green-50 text-green-700',
+    purple: 'bg-purple-50 text-purple-700',
+    blue: 'bg-blue-50 text-blue-700'
+  };
+
+  return (
+    <div className="bg-white rounded-lg shadow-sm p-4">
+      <p className="text-xs text-gray-600">{label}</p>
+      <p className="text-xl font-bold text-gray-800 mt-1">{value}</p>
+      {subtext && (
+        <span className={`text-xs px-2 py-1 rounded ${colors[color]} inline-block mt-2`}>
+          {subtext}
+        </span>
+      )}
+    </div>
+  );
+};
+
+const SkillProgress = ({ skill, level, maxLevel }) => (
+  <div className="p-3 bg-gray-50 rounded-lg">
+    <p className="text-sm font-medium text-gray-700 mb-2">{skill}</p>
+    <div className="flex gap-1">
+      {[...Array(maxLevel)].map((_, i) => (
+        <div
+          key={i}
+          className={`h-2 flex-1 rounded ${
+            i < level ? 'bg-purple-500' : 'bg-gray-300'
+          }`}
+        />
+      ))}
+    </div>
+  </div>
+);
+
+const ResourceIcon = ({ type }) => {
+  const icons = {
+    video: '🎥',
+    guide: '📖',
+    activity: '🎯',
+    tips: '💡',
+    translated: '🌍',
+    community: '👥'
+  };
+  
+  return <span className="text-xl">{icons[type] || '📄'}</span>;
+};
+
+export default ParentPortal;
